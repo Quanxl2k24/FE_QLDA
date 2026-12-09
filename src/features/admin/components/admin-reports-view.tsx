@@ -14,7 +14,7 @@ import {
 export function AdminReportsView() {
   const ordersQuery = useQuery({
     queryKey: ["admin-reports-orders"],
-    queryFn: () => adminGetOrdersApi({ limit: 100, page: 1 }),
+    queryFn: () => adminGetOrdersApi({ limit: 50, page: 1 }),
   });
 
   const productsQuery = useQuery({
@@ -116,6 +116,15 @@ export function AdminReportsView() {
           Báo cáo hoạt động kinh doanh
         </h1>
       </div>
+
+      {ordersQuery.isError && (
+        <div className="rounded-[12px] bg-red-100 px-4 py-3 text-[14px] font-medium text-red-800">
+          Không thể tải dữ liệu đơn hàng:{" "}
+          {ordersQuery.error instanceof Error
+            ? ordersQuery.error.message
+            : "Vui lòng đăng nhập bằng tài khoản Quản trị viên (Admin)."}
+        </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
