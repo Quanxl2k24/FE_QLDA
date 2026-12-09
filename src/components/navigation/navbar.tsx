@@ -58,6 +58,13 @@ export function Navbar() {
 
         {/* Right Nav Items & Actions */}
         <div className="hidden items-center gap-5 md:flex">
+          <Link
+            href="/admin"
+            className="text-[13px] font-bold uppercase tracking-[0.05em] text-[#00473c] transition-colors hover:opacity-80"
+          >
+            ADMIN
+          </Link>
+
           {user && (
             <Link
               href="/orders"
@@ -138,6 +145,13 @@ export function Navbar() {
               className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#0e150e] hover:text-[#00473c]"
             >
               GIỎ HÀNG ({totalItems})
+            </Link>
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#00473c]"
+            >
+              QUẢN TRỊ (ADMIN)
             </Link>
             {user && (
               <Link
