@@ -47,17 +47,24 @@ export function Navbar() {
         <div className="flex items-center">
           <Link
             href="/"
-            className="font-extrabold text-[26px] tracking-tight text-[#00473c] select-none hover:opacity-90 transition-opacity flex items-center gap-1.5"
+            className="font-extrabold text-[26px] tracking-tight text-[#00473c] select-none hover:opacity-90 transition-opacity flex items-center gap-2"
           >
             <span>{siteConfig.name}</span>
-            <span className="text-[12px] uppercase font-bold tracking-widest text-[#0e150e]/60 bg-[#e8dcc6] px-2 py-0.5 rounded-full ml-1 hidden sm:inline-block">
-              Mooncake
+            <span className="text-[11px] uppercase font-bold tracking-wider text-[#0e150e]/70 bg-[#e8dcc6] px-2.5 py-1 rounded-full hidden sm:inline-block">
+              Trung Thu
             </span>
           </Link>
         </div>
 
         {/* Right Nav Items & Actions */}
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-6 md:flex">
+          <Link
+            href="/admin"
+            className="text-[13px] font-bold uppercase tracking-[0.05em] text-[#00473c] transition-colors hover:opacity-80"
+          >
+            ADMIN
+          </Link>
+
           {user && (
             <Link
               href="/orders"
@@ -138,6 +145,13 @@ export function Navbar() {
               className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#0e150e] hover:text-[#00473c]"
             >
               GIỎ HÀNG ({totalItems})
+            </Link>
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#00473c]"
+            >
+              QUẢN TRỊ (ADMIN)
             </Link>
             {user && (
               <Link

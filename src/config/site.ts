@@ -1,14 +1,13 @@
 export const siteConfig = {
   name: "sweetgreen",
-  edition: "Mooncake Edition",
-  description: "Artisan mooncake bakery at golden hour. High-saturation, warm artisanal pastries and contemporary seasonal gifting.",
+  edition: "Bánh Trung Thu Thủ Công",
+  description:
+    "Tiệm bánh trung thu thủ công tinh tuyển. Hương vị truyền thống hòa quyện cùng nghệ thuật làm bánh hiện đại cho mùa trăng sum vầy.",
   url: "http://localhost:3000",
   ogImage: "/images/og-image.jpg",
   mainNav: [
-    { title: "BAKED MOONCAKES", href: "#baked" },
-    { title: "SNOWSKIN", href: "#snowskin" },
-    { title: "GIFT BOXES", href: "#gift-boxes" },
-    { title: "HERITAGE", href: "#heritage" },
+    { title: "THỰC ĐƠN", href: "#menu" },
+    { title: "CÂU CHUYỆN", href: "#heritage" },
   ],
   links: {
     instagram: "https://instagram.com",

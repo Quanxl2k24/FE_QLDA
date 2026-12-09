@@ -15,57 +15,55 @@ export function SplitFeatureSection({
     <section className={`w-full py-20 lg:py-28 ${bgClass}`} id="heritage">
       <div className="mx-auto max-w-[1200px] px-6 lg:px-12">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          {/* Left Column: Text Stack */}
           <div className="flex flex-col">
-            <span className="text-[14px] font-bold uppercase tracking-[0.05em] text-[#00473c]">
-              ARTISANAL HERITAGE & SOURCING
+            <span className="text-[13px] font-bold uppercase tracking-[0.06em] text-[#00473c]">
+              NGUỒN GỐC & NGHỆ THUẬT LÀM BÁNH
             </span>
 
-            <h2 className="mt-3 text-[42px] sm:text-[54px] lg:text-[62px] font-normal leading-[0.95] text-[#0e150e]">
-              Rooted in botanical purity and timeless craft.
+            <h2 className="mt-3 text-[36px] sm:text-[46px] lg:text-[54px] font-normal leading-[1.08] text-[#0e150e]">
+              Gìn giữ hương vị nguyên bản từ những nguyên liệu thuần khiết.
             </h2>
 
             <div className="mt-8 space-y-6">
               <div>
                 <h4 className="text-[18px] font-bold text-[#0e150e]">
-                  Single-Origin Hunan Lotus Seeds
+                  Hạt sen tuyển chọn ủ chậm 8 giờ
                 </h4>
-                <p className="mt-1 text-[16px] leading-relaxed text-[#0e150e]/80">
-                  Slow-simmered for eight hours with organic maltose and cold-pressed peanut oil until silkily caramel.
+                <p className="mt-1.5 text-[16px] leading-relaxed text-[#0e150e]/80">
+                  Sên đều tay cùng đường mạch nha và dầu đậu phộng ép lạnh để giữ trọn độ béo bùi thanh tao.
                 </p>
               </div>
 
               <div>
                 <h4 className="text-[18px] font-bold text-[#0e150e]">
-                  Golden Cured Salted Yolks
+                  Trứng muối ủ muối biển 35 ngày
                 </h4>
-                <p className="mt-1 text-[16px] leading-relaxed text-[#0e150e]/80">
-                  Pasture-raised duck eggs cured in mineral-rich sea salt for 35 days, steamed with aged Chinese rice wine.
+                <p className="mt-1.5 text-[16px] leading-relaxed text-[#0e150e]/80">
+                  Lòng đỏ trứng vịt đồng ủ muối khoáng tự nhiên và hấp cùng rượu mai quế lộ thơm nồng.
                 </p>
               </div>
 
               <div>
                 <h4 className="text-[18px] font-bold text-[#0e150e]">
-                  Zero Artificial Preservatives
+                  Không chất bảo quản nhân tạo
                 </h4>
-                <p className="mt-1 text-[16px] leading-relaxed text-[#0e150e]/80">
-                  Freshly prepared each morning in limited batches. Best enjoyed within 14 days of harvest.
+                <p className="mt-1.5 text-[16px] leading-relaxed text-[#0e150e]/80">
+                  Bánh được nướng mới mỗi ngày theo từng mẻ nhỏ, giữ trọn độ tươi ngon trong 14 ngày.
                 </p>
               </div>
             </div>
 
             <div className="mt-8">
               <Button variant="forest" size="md" asChild>
-                <Link href="#menu">EXPLORE INGREDIENTS →</Link>
+                <Link href="#menu">KHÁM PHÁ THỰC ĐƠN →</Link>
               </Button>
             </div>
           </div>
 
-          {/* Right Column: Full-bleed Mooncake Photograph with 20px radius */}
           <div className="relative aspect-[4/3] sm:aspect-square w-full overflow-hidden rounded-[20px] shadow-xl">
             <Image
               src="https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=1200&auto=format&fit=crop"
-              alt="Artisan Pastry Preparation"
+              alt="Chế biến bánh trung thu thủ công"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
