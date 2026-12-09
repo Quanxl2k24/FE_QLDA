@@ -3,13 +3,29 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
-import { ShoppingBag, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { ShoppingBag, Menu, X, User, Package } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useCartStore } from "@/stores/cart-store";
+import { useAuthStore } from "@/stores/auth-store";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const totalItems = useCartStore((state) => state.getTotalItems());
+  const syncServerCart = useCartStore((state) => state.syncServerCart);
+
+  const user = useAuthStore((state) => state.user);
+  const isInitialized = useAuthStore((state) => state.isInitialized);
+  const fetchMe = useAuthStore((state) => state.fetchMe);
+
+  useEffect(() => {
+    if (!isInitialized) {
+      fetchMe().then((u) => {
+        if (u) {
+          syncServerCart();
+        }
+      });
+    }
+  }, [isInitialized, fetchMe, syncServerCart]);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#0e150e]/10 bg-[#f4f3e7]/95 backdrop-blur-md transition-colors">
@@ -19,7 +35,7 @@ export function Navbar() {
           {siteConfig.mainNav.slice(0, 2).map((item) => (
             <Link
               key={item.href}
-              href={item.href}
+              href={`/${item.href}`}
               className="text-[14px] font-bold uppercase tracking-[0.05em] text-[#0e150e] transition-colors hover:text-[#00473c]"
             >
               {item.title}
@@ -41,22 +57,22 @@ export function Navbar() {
         </div>
 
         {/* Right Nav Items & Actions */}
-        <div className="hidden items-center gap-8 md:flex">
-          {siteConfig.mainNav.slice(2).map((item) => (
+        <div className="hidden items-center gap-5 md:flex">
+          {user && (
             <Link
-              key={item.href}
-              href={item.href}
-              className="text-[14px] font-bold uppercase tracking-[0.05em] text-[#0e150e] transition-colors hover:text-[#00473c]"
+              href="/orders"
+              className="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.05em] text-[#0e150e] transition-colors hover:text-[#00473c]"
             >
-              {item.title}
+              <Package className="h-4 w-4" />
+              ĐƠN HÀNG
             </Link>
-          ))}
+          )}
 
           {/* Cart Count Icon */}
           <Link
-            href="#bag"
+            href="/cart"
             className="relative flex items-center justify-center p-2 text-[#00473c] hover:opacity-80 transition-opacity"
-            aria-label="Shopping Bag"
+            aria-label="Giỏ hàng"
           >
             <ShoppingBag className="h-5 w-5" />
             {totalItems > 0 && (
@@ -66,18 +82,26 @@ export function Navbar() {
             )}
           </Link>
 
-          {/* Pill Outline Button for ORDER */}
-          <Button variant="outline" size="sm" asChild>
-            <Link href="#menu">ORDER</Link>
-          </Button>
+          {user ? (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/profile" className="gap-1.5">
+                <User className="h-4 w-4" />
+                {user.fullName || "Tài khoản"}
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/login">ĐĂNG NHẬP</Link>
+            </Button>
+          )}
         </div>
 
         {/* Mobile menu trigger */}
         <div className="flex items-center gap-4 md:hidden">
           <Link
-            href="#bag"
+            href="/cart"
             className="relative p-2 text-[#00473c]"
-            aria-label="Shopping Bag"
+            aria-label="Giỏ hàng"
           >
             <ShoppingBag className="h-5 w-5" />
             {totalItems > 0 && (
@@ -87,6 +111,7 @@ export function Navbar() {
             )}
           </Link>
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-[#0e150e]"
             aria-label="Toggle Menu"
@@ -100,24 +125,43 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="border-b border-[#0e150e]/10 bg-[#f4f3e7] px-6 py-6 md:hidden">
           <nav className="flex flex-col gap-4">
-            {siteConfig.mainNav.map((item) => (
+            <Link
+              href="/#menu"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#0e150e] hover:text-[#00473c]"
+            >
+              THỰC ĐƠN
+            </Link>
+            <Link
+              href="/cart"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#0e150e] hover:text-[#00473c]"
+            >
+              GIỎ HÀNG ({totalItems})
+            </Link>
+            {user && (
               <Link
-                key={item.href}
-                href={item.href}
+                href="/orders"
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#0e150e] hover:text-[#00473c]"
               >
-                {item.title}
+                ĐƠN HÀNG CỦA TÔI
               </Link>
-            ))}
+            )}
             <div className="pt-2">
-              <Button
-                variant="primary"
-                className="w-full"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                ORDER NOW
-              </Button>
+              {user ? (
+                <Button variant="forest" className="w-full" asChild>
+                  <Link href="/profile" onClick={() => setMobileMenuOpen(false)}>
+                    {user.fullName || user.email}
+                  </Link>
+                </Button>
+              ) : (
+                <Button variant="primary" className="w-full" asChild>
+                  <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                    ĐĂNG NHẬP
+                  </Link>
+                </Button>
+              )}
             </div>
           </nav>
         </div>

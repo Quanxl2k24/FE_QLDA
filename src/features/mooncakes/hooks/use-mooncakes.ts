@@ -1,29 +1,45 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
-import { getMooncakes } from "../api";
-import { MooncakeCategory, MooncakeItem } from "../types";
+import { useState } from "react";
+import { getCategories, getProducts } from "../api";
+import type { CategoryDTO, MooncakeCategory, MooncakeItem } from "../types";
 
-export function useMooncakes(initialData?: MooncakeItem[]) {
+export function useMooncakes(
+  initialData?: MooncakeItem[],
+  initialCategories?: CategoryDTO[]
+) {
   const [activeCategory, setActiveCategory] = useState<MooncakeCategory>("all");
+  const [search, setSearch] = useState("");
 
-  const query = useQuery({
-    queryKey: ["mooncakes"],
-    queryFn: () => getMooncakes(),
-    initialData: initialData,
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: getCategories,
+    initialData: initialCategories,
+    staleTime: 5 * 60 * 1000,
   });
 
-  const filteredMooncakes = useMemo(() => {
-    if (!query.data) return [];
-    if (activeCategory === "all") return query.data;
-    return query.data.filter((item) => item.category === activeCategory);
-  }, [query.data, activeCategory]);
+  const productsQuery = useQuery({
+    queryKey: ["products", activeCategory, search],
+    queryFn: async () => {
+      const res = await getProducts({
+        categorySlug: activeCategory,
+        search: search.trim() || undefined,
+        limit: 24,
+      });
+      return res.items;
+    },
+    initialData:
+      activeCategory === "all" && search === "" ? initialData : undefined,
+  });
 
   return {
-    ...query,
+    ...productsQuery,
+    categories: categoriesQuery.data ?? [],
     activeCategory,
     setActiveCategory,
-    filteredMooncakes,
+    search,
+    setSearch,
+    filteredMooncakes: productsQuery.data ?? [],
   };
 }

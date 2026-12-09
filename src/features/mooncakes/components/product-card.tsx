@@ -1,36 +1,64 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 import { useCartStore } from "@/stores/cart-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { MooncakeItem } from "../types";
 import { useState } from "react";
+import { FetchError } from "@/lib/fetcher";
 
 interface ProductCardProps {
   item: MooncakeItem;
 }
 
 export function ProductCard({ item }: ProductCardProps) {
-  const addItem = useCartStore((state) => state.addItem);
-  const [isAdded, setIsAdded] = useState(false);
+  const router = useRouter();
+  const user = useAuthStore((state) => state.user);
+  const addToServerCart = useCartStore((state) => state.addToServerCart);
+  const [status, setStatus] = useState<"idle" | "loading" | "added" | "error">(
+    "idle"
+  );
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleOrder = () => {
-    addItem({
-      id: item.id,
-      name: item.name,
-      price: item.price,
-      image: item.imageUrl,
-    });
-    setIsAdded(true);
-    setTimeout(() => setIsAdded(false), 1500);
+  const isOutOfStock = item.stock <= 0 || !item.defaultVariantId;
+
+  const handleOrder = async () => {
+    if (isOutOfStock || !item.defaultVariantId) return;
+
+    if (!user) {
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${item.slug}`)}`);
+      return;
+    }
+
+    setStatus("loading");
+    setErrorMsg(null);
+    try {
+      await addToServerCart(item.defaultVariantId, 1);
+      setStatus("added");
+      setTimeout(() => setStatus("idle"), 1500);
+    } catch (err) {
+      if (err instanceof FetchError && err.statusCode === 401) {
+        router.push(`/login?redirect=${encodeURIComponent(`/products/${item.slug}`)}`);
+        return;
+      }
+      setErrorMsg(err instanceof Error ? err.message : "Không thể thêm vào giỏ");
+      setStatus("error");
+      setTimeout(() => setStatus("idle"), 2500);
+    }
   };
 
   return (
     <article className="group flex flex-col">
       {/* Product Image Container */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-[#d8e5d6]/30">
+      <Link
+        href={`/products/${item.slug}`}
+        className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-[#d8e5d6]/30 block"
+      >
         <Image
           src={item.imageUrl}
           alt={item.name}
@@ -39,10 +67,15 @@ export function ProductCard({ item }: ProductCardProps) {
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
 
-        {/* Online Only Badge */}
         {item.isOnlineOnly && (
           <div className="absolute top-3 left-3 z-10">
-            <Badge variant="lime">ONLINE ONLY</Badge>
+            <Badge variant="lime">ƯU ĐÃI</Badge>
+          </div>
+        )}
+
+        {isOutOfStock && (
+          <div className="absolute top-3 right-3 z-10">
+            <Badge variant="sand">HẾT HÀNG</Badge>
           </div>
         )}
 
@@ -52,28 +85,48 @@ export function ProductCard({ item }: ProductCardProps) {
             {formatCurrency(item.price)}
           </span>
         </div>
-      </div>
+      </Link>
 
-      {/* Product Information - strictly following DESGIN.md */}
+      {/* Product Information */}
       <div className="flex flex-1 flex-col pt-6">
-        <h3 className="text-[20px] font-bold leading-snug text-[#0e150e]">
+        <Link
+          href={`/products/${item.slug}`}
+          className="text-[20px] font-bold leading-snug text-[#0e150e] hover:text-[#00473c] transition-colors"
+        >
           {item.name}
-        </h3>
+        </Link>
 
         <p className="mt-2 text-[15px] leading-[1.3] text-[#0e150e]/80 font-normal line-clamp-2">
           {item.fillingDescription}
         </p>
 
-        {/* Ghost Text Link: 'Order now →' */}
-        <div className="mt-4 pt-2">
+        {errorMsg && (
+          <p className="mt-2 text-[13px] font-medium text-red-700">{errorMsg}</p>
+        )}
+
+        <div className="mt-4 pt-2 flex items-center justify-between gap-4">
           <Button
             variant="ghost-link"
             size="md"
+            disabled={isOutOfStock || status === "loading"}
             onClick={handleOrder}
             className="group/btn"
           >
-            {isAdded ? "Added to Bag ✓" : "Order now →"}
+            {isOutOfStock
+              ? "Tạm hết hàng"
+              : status === "loading"
+                ? "Đang thêm..."
+                : status === "added"
+                  ? "Đã thêm vào giỏ ✓"
+                  : "Thêm vào giỏ →"}
           </Button>
+
+          <Link
+            href={`/products/${item.slug}`}
+            className="text-[13px] font-semibold text-[#00473c]/80 hover:text-[#00473c] underline underline-offset-4"
+          >
+            Chi tiết
+          </Link>
         </div>
       </div>
     </article>
