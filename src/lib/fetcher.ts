@@ -57,19 +57,60 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+let refreshPromise: Promise<boolean> | null = null;
+
+async function attemptTokenRefresh(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  if (!refreshPromise) {
+    refreshPromise = apiClient
+      .post("/api/v1/auth/refresh")
+      .then(() => true)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 /**
  * Response Interceptor:
- * Unwraps data or normalizes error messages into FetchError.
+ * Automatically attempts token refresh once on 401 in browser,
+ * then unwraps or normalizes error messages into FetchError.
  */
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ApiError>) => {
+  async (error: AxiosError<ApiError>) => {
+    const originalRequest = error.config as
+      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | undefined;
+
     const statusCode = error.response?.status;
+    const requestUrl = originalRequest?.url ?? "";
+    const isAuthEndpoint =
+      requestUrl.includes("/auth/login") ||
+      requestUrl.includes("/auth/refresh") ||
+      requestUrl.includes("/auth/logout");
+
+    if (
+      statusCode === 401 &&
+      typeof window !== "undefined" &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !isAuthEndpoint
+    ) {
+      originalRequest._retry = true;
+      const refreshed = await attemptTokenRefresh();
+      if (refreshed) {
+        return apiClient(originalRequest);
+      }
+    }
+
     const errorData = error.response?.data;
-    const message =
-      (errorData as { message?: string })?.message ||
-      error.message ||
-      "An unexpected network error occurred";
+    const rawMessage = (errorData as { message?: string | string[] })?.message;
+    const message = Array.isArray(rawMessage)
+      ? rawMessage.join(", ")
+      : rawMessage || error.message || "An unexpected network error occurred";
 
     return Promise.reject(
       new FetchError(message, statusCode, error.code, errorData)
