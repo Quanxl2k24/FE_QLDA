@@ -29,18 +29,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (isInitialized && !user) {
     return (
-      <div className="mx-auto max-w-md px-6 py-20 text-center">
-        <h1 className="text-[28px] font-extrabold text-[#0e150e]">
-          Khu vực Quản trị (Admin)
-        </h1>
-        <p className="mt-2 text-[15px] text-[#0e150e]/70">
-          Vui lòng đăng nhập bằng tài khoản Admin để sử dụng các chức năng quản trị.
-        </p>
-        <Button asChild variant="primary" className="mt-6">
-          <Link href={`/login?redirect=${encodeURIComponent(pathname)}`}>
-            Đăng nhập Admin
-          </Link>
-        </Button>
+      <div className="mx-auto max-w-lg px-6 py-24">
+        <div className="rounded-[24px] border border-[#0e150e]/10 bg-white/80 p-10 text-center shadow-sm">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#00473c]">
+            TRUNG TÂM QUẢN LÝ
+          </p>
+          <h1 className="mt-2 text-[28px] font-extrabold text-[#0e150e]">
+            Khu vực Quản trị (Admin)
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#0e150e]/70">
+            Vui lòng đăng nhập bằng tài khoản Quản trị viên để truy cập các chức năng quản lý danh mục, sản phẩm, tồn kho, đơn hàng và báo cáo.
+          </p>
+          <Button asChild variant="primary" size="lg" className="mt-7">
+            <Link href={`/login?redirect=${encodeURIComponent(pathname)}`}>
+              Đăng nhập Quản trị viên
+            </Link>
+          </Button>
+        </div>
       </div>
     );
   }

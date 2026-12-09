@@ -8,7 +8,7 @@ import { Footer } from "@/components/navigation/footer";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sweetsanstext",
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
@@ -33,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="vi"
       className={`${plusJakartaSans.variable} ${dmSerif.variable} h-full antialiased`}
     >
       <body className="flex min-h-screen flex-col bg-[#f4f3e7] text-[#0e150e]">

@@ -37,7 +37,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeStyles = {
-      sm: variant === "ghost-link" ? "text-[14px]" : "text-[14px] px-4 py-2",
+      sm: variant === "ghost-link" ? "text-[14px]" : "text-[14px] px-5 py-2.5",
       md: variant === "ghost-link" ? "text-[16px]" : "text-[16px] px-6 py-3.5",
       lg: variant === "ghost-link" ? "text-[18px]" : "text-[18px] px-8 py-4",
     };

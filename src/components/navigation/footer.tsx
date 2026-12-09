@@ -10,96 +10,102 @@ export function Footer() {
             <h3 className="text-[28px] font-extrabold tracking-tight text-[#00473c]">
               {siteConfig.name}
             </h3>
-            <p className="mt-4 max-w-sm text-[16px] text-[#0e150e]/80 leading-relaxed font-normal">
+            <p className="mt-4 max-w-md text-[15px] text-[#0e150e]/80 leading-relaxed font-normal">
               {siteConfig.description}
             </p>
-            <div className="mt-6 flex items-center gap-2">
+            <div className="mt-6 flex items-center gap-2.5">
               <span className="inline-block h-2 w-2 rounded-full bg-[#00473c]" />
               <span className="text-[12px] uppercase font-bold tracking-widest text-[#0e150e]/70">
-                Golden Hour Harvest &bull; Seasonal 2026
+                Mùa Trăng Vàng &bull; Bộ Sưu Tập 2026
               </span>
             </div>
           </div>
 
           <div>
-            <h4 className="text-[14px] font-bold uppercase tracking-[0.05em] text-[#00473c]">
-              Collections
+            <h4 className="text-[13px] font-bold uppercase tracking-[0.06em] text-[#00473c]">
+              BỘ SƯU TẬP
             </h4>
             <ul className="mt-4 space-y-3">
               <li>
                 <Link
-                  href="#baked"
+                  href="/#menu"
                   className="text-[15px] hover:underline font-medium text-[#0e150e]"
                 >
-                  Baked Mooncakes →
+                  Bánh Nướng Truyền Thống →
                 </Link>
               </li>
               <li>
                 <Link
-                  href="#snowskin"
+                  href="/#menu"
                   className="text-[15px] hover:underline font-medium text-[#0e150e]"
                 >
-                  Snowskin Artisanal →
+                  Bánh Dẻo Thủ Công →
                 </Link>
               </li>
               <li>
                 <Link
-                  href="#gift-boxes"
+                  href="/#menu"
                   className="text-[15px] hover:underline font-medium text-[#0e150e]"
                 >
-                  Mid-Autumn Gift Boxes →
+                  Hộp Quà Trung Thu →
                 </Link>
               </li>
               <li>
                 <Link
-                  href="#corporate"
+                  href="/#menu"
                   className="text-[15px] hover:underline font-medium text-[#0e150e]"
                 >
-                  Corporate Gifting →
+                  Quà Tặng Doanh Nghiệp →
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-[14px] font-bold uppercase tracking-[0.05em] text-[#00473c]">
-              Artisan Story
+            <h4 className="text-[13px] font-bold uppercase tracking-[0.06em] text-[#00473c]">
+              VỀ CHÚNG TÔI
             </h4>
             <ul className="mt-4 space-y-3">
               <li>
                 <Link
-                  href="#heritage"
+                  href="/#heritage"
                   className="text-[15px] hover:underline font-medium text-[#0e150e]"
                 >
-                  Our Heritage →
+                  Câu chuyện thương hiệu →
                 </Link>
               </li>
               <li>
                 <Link
-                  href="#ingredients"
+                  href="/#heritage"
                   className="text-[15px] hover:underline font-medium text-[#0e150e]"
                 >
-                  Sourcing & Botanicals →
+                  Nguyên liệu tinh tuyển →
                 </Link>
               </li>
               <li>
                 <Link
-                  href="#contact"
+                  href="/orders"
                   className="text-[15px] hover:underline font-medium text-[#0e150e]"
                 >
-                  Bakery Locations →
+                  Tra cứu đơn hàng →
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-between border-t border-[#0e150e]/10 pt-8 sm:flex-row text-[14px] text-[#8c8c82]">
-          <p>© 2026 {siteConfig.name}. All rights reserved.</p>
+        <div className="mt-14 flex flex-col items-center justify-between border-t border-[#0e150e]/10 pt-8 sm:flex-row text-[14px] text-[#8c8c82]">
+          <p>© 2026 {siteConfig.name}. Bảo lưu mọi quyền.</p>
           <div className="mt-4 flex gap-6 sm:mt-0">
-            <span className="hover:text-[#00473c] cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-[#00473c] cursor-pointer">Terms of Service</span>
-            <span className="hover:text-[#00473c] cursor-pointer">Nutritional Guide</span>
+            <span className="hover:text-[#00473c] cursor-pointer">
+              Chính sách bảo mật
+            </span>
+            <span className="hover:text-[#00473c] cursor-pointer">
+              Điều khoản sử dụng
+            </span>
+            <span className="hover:text-[#00473c] cursor-pointer">
+              Hướng dẫn bảo quản
+            </span>
           </div>
         </div>
       </div>
