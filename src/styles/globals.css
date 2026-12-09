@@ -30,17 +30,17 @@
   --text-display: 70px;
   --text-display-lg: 80px;
 
-  /* Spacing Scale */
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-40: 40px;
-  --spacing-60: 60px;
-  --spacing-80: 80px;
-  --spacing-120: 120px;
+  /* Custom Spacing Tokens (renamed to avoid overriding Tailwind v4 spacing scale) */
+  --space-token-4: 4px;
+  --space-token-8: 8px;
+  --space-token-12: 12px;
+  --space-token-16: 16px;
+  --space-token-20: 20px;
+  --space-token-24: 24px;
+  --space-token-40: 40px;
+  --space-token-60: 60px;
+  --space-token-80: 80px;
+  --space-token-120: 120px;
 
   /* Border Radii */
   --radius-md: 4px;
