@@ -1,14 +1,7 @@
-// Components
 export { HeroBanner } from "./components/hero-banner";
 export { MooncakesCatalog } from "./components/mooncakes-catalog";
-export { ProductCard } from "./components/product-card";
-export { CategoryTabs } from "./components/category-tabs";
 export { SplitFeatureSection } from "./components/split-feature-section";
-
-// Hooks & API
+export { ProductDetailView } from "./components/product-detail-view";
 export { useMooncakes } from "./hooks/use-mooncakes";
-export { getMooncakes, MOCK_MOONCAKES } from "./api";
-
-// Schemas & Types
+export { getMooncakes, getCategories, getProductDetail } from "./api";
 export * from "./types";
-export * from "./schemas";

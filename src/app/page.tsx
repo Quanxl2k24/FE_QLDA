@@ -3,20 +3,21 @@ import {
   HeroBanner,
   MooncakesCatalog,
   SplitFeatureSection,
+  getCategories,
   getMooncakes,
 } from "@/features/mooncakes";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default async function HomePage() {
-  // Server Component top-level data fetch
-  const mooncakes = await getMooncakes();
+  const [mooncakes, categories] = await Promise.all([
+    getMooncakes(),
+    getCategories(),
+  ]);
 
   return (
     <div className="flex flex-col w-full">
-      {/* Hero Section */}
       <HeroBanner />
 
-      {/* Catalog & Filter Section wrapped in Suspense for streaming */}
       <Suspense
         fallback={
           <div className="mx-auto max-w-[1200px] px-6 py-20 lg:px-12">
@@ -29,10 +30,12 @@ export default async function HomePage() {
           </div>
         }
       >
-        <MooncakesCatalog initialData={mooncakes} />
+        <MooncakesCatalog
+          initialData={mooncakes}
+          initialCategories={categories}
+        />
       </Suspense>
 
-      {/* Split Feature Editorial Section (Sage background) */}
       <SplitFeatureSection bgVariant="sage" />
     </div>
   );
