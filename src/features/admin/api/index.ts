@@ -168,6 +168,8 @@ export async function adminDeleteProductApi(id: string) {
 export async function adminGetOrdersApi(params?: {
   search?: string;
   status?: string;
+  fromDate?: string;
+  toDate?: string;
   page?: number;
   limit?: number;
 }): Promise<{
@@ -190,6 +192,8 @@ export async function adminGetOrdersApi(params?: {
       search: params?.search || undefined,
       status:
         params?.status && params.status !== "ALL" ? params.status : undefined,
+      fromDate: params?.fromDate || undefined,
+      toDate: params?.toDate || undefined,
       page: params?.page ?? 1,
       limit: params?.limit ?? 20,
     },
