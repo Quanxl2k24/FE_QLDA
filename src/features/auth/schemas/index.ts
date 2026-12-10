@@ -10,19 +10,30 @@ const passwordRule = z
   );
 
 export const LoginSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Email không hợp lệ"),
-  password: passwordRule,
-});
-
-export const RegisterSchema = z.object({
-  fullName: z
+  email: z
     .string()
     .trim()
-    .min(2, "Họ tên tối thiểu 2 ký tự")
-    .max(150, "Họ tên tối đa 150 ký tự"),
-  email: z.string().trim().toLowerCase().email("Email không hợp lệ"),
-  password: passwordRule,
+    .min(1, "Vui lòng nhập đầy đủ email và mật khẩu")
+    .toLowerCase()
+    .email("Email không hợp lệ"),
+  password: z.string().min(1, "Vui lòng nhập đầy đủ email và mật khẩu"),
 });
+
+export const RegisterSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, "Họ tên tối thiểu 2 ký tự")
+      .max(150, "Họ tên tối đa 150 ký tự"),
+    email: z.string().trim().toLowerCase().email("Email không hợp lệ"),
+    password: passwordRule,
+    confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Mật khẩu xác nhận không khớp",
+    path: ["confirmPassword"],
+  });
 
 export const ForgotPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email("Email không hợp lệ"),

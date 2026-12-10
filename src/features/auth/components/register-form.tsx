@@ -13,6 +13,7 @@ export function RegisterForm() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,7 +22,12 @@ export function RegisterForm() {
     e.preventDefault();
     setError(null);
 
-    const parsed = RegisterSchema.safeParse({ fullName, email, password });
+    const parsed = RegisterSchema.safeParse({
+      fullName,
+      email,
+      password,
+      confirmPassword,
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ");
       return;
@@ -29,7 +35,11 @@ export function RegisterForm() {
 
     setIsSubmitting(true);
     try {
-      await registerApi(parsed.data);
+      await registerApi({
+        fullName: parsed.data.fullName,
+        email: parsed.data.email,
+        password: parsed.data.password,
+      });
       setSuccess(true);
       setTimeout(() => router.push("/login"), 1200);
     } catch (err) {
@@ -86,6 +96,19 @@ export function RegisterForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Tối thiểu 8 ký tự (gồm chữ & số)"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-[13px] font-bold text-[#0e150e] mb-1.5">
+            Xác nhận mật khẩu
+          </label>
+          <Input
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Nhập lại mật khẩu"
             required
           />
         </div>

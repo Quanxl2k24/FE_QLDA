@@ -14,10 +14,16 @@ export async function loginApi(payload: LoginInput) {
   );
 }
 
-export async function registerApi(payload: RegisterInput) {
+export async function registerApi(
+  payload: Pick<RegisterInput, "fullName" | "email" | "password">
+) {
   return api.post<ApiResponse<{ message: string; data: AuthUser }>>(
     "/api/v1/user",
-    payload
+    {
+      fullName: payload.fullName,
+      email: payload.email,
+      password: payload.password,
+    }
   );
 }
 

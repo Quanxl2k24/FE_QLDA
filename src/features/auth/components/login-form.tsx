@@ -69,7 +69,6 @@ export function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            required
           />
         </div>
 
@@ -89,8 +88,7 @@ export function LoginForm() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Tối thiểu 8 ký tự (gồm chữ & số)"
-            required
+            placeholder="Nhập mật khẩu của bạn"
           />
         </div>
 
