@@ -18,6 +18,7 @@ interface OrderDetailViewProps {
 export function OrderDetailView({ idOrCode }: OrderDetailViewProps) {
   const searchParams = useSearchParams();
   const justCreated = searchParams.get("created") === "1";
+  const justPaid = searchParams.get("paid") === "1";
   const queryClient = useQueryClient();
   const [cancelError, setCancelError] = useState<string | null>(null);
 
@@ -72,11 +73,15 @@ export function OrderDetailView({ idOrCode }: OrderDetailViewProps) {
         Danh sách đơn hàng
       </Link>
 
-      {justCreated && (
+      {(justCreated || justPaid) && (
         <div className="mb-6 flex items-center gap-3 rounded-[16px] bg-[#d8e5d6] p-4 text-[#00473c]">
           <CheckCircle2 className="h-6 w-6 shrink-0" />
           <div>
-            <p className="font-extrabold">Đặt hàng thành công!</p>
+            <p className="font-extrabold">
+              {justPaid
+                ? "Thanh toán trực tuyến thành công!"
+                : "Đặt hàng thành công!"}
+            </p>
             <p className="text-[14px]">
               Mã đơn hàng của bạn là <strong>{order.orderCode}</strong>.
             </p>
@@ -144,6 +149,17 @@ export function OrderDetailView({ idOrCode }: OrderDetailViewProps) {
             <p className="mt-1 text-[14px] text-[#0e150e]/75">
               Trạng thái: <strong>{order.payment?.status ?? "PENDING"}</strong>
             </p>
+            {order.payment?.method &&
+              order.payment.method !== "COD" &&
+              order.payment.status !== "PAID" &&
+              order.status !== "CANCELLED" &&
+              order.status !== "REFUNDED" && (
+                <Button asChild variant="primary" size="sm" className="mt-3">
+                  <Link href={`/payment/gateway?orderId=${order.id}`}>
+                    Thanh toán ngay
+                  </Link>
+                </Button>
+              )}
           </div>
         </div>
 

@@ -137,9 +137,13 @@ export function CheckoutView() {
 
     setIsSubmitting(true);
     try {
-      const order = await createOrderApi(parsed.data);
+      const result = await createOrderApi(parsed.data);
       await syncServerCart();
-      router.push(`/orders/${order.id}?created=1`);
+      if (result.payment?.paymentUrl) {
+        router.push(result.payment.paymentUrl);
+      } else {
+        router.push(`/orders/${result.order.id}?created=1`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đặt hàng thất bại");
     } finally {

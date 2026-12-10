@@ -84,3 +84,28 @@ export interface CheckoutPreviewItem {
   quantity: number;
   subtotal: number;
 }
+
+export interface PaymentProcessingResultDTO {
+  success: boolean;
+  method: string;
+  status: string;
+  transactionCode?: string | null;
+  paymentUrl?: string | null;
+  message?: string;
+}
+
+export interface CreateOrderResponseDTO {
+  order: OrderDTO;
+  payment: PaymentProcessingResultDTO;
+}
+
+export interface SimulatePaymentResultDTO {
+  success: boolean;
+  orderId: string;
+  orderCode: string;
+  orderStatus: string;
+  paymentStatus: string;
+  transactionCode?: string | null;
+  paidAt?: string | null;
+  message: string;
+}

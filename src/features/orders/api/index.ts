@@ -3,14 +3,35 @@ import type { ApiResponse } from "@/types";
 import type { CreateOrderInput } from "../schemas";
 import type {
   CheckoutPreviewItem,
+  CreateOrderResponseDTO,
   OrderDTO,
   PaginatedOrdersDTO,
+  SimulatePaymentResultDTO,
 } from "../types";
 
 export async function createOrderApi(
   payload: CreateOrderInput
-): Promise<OrderDTO> {
-  const res = await api.post<ApiResponse<OrderDTO>>("/api/v1/orders", payload);
+): Promise<CreateOrderResponseDTO> {
+  const res = await api.post<ApiResponse<CreateOrderResponseDTO>>(
+    "/api/v1/orders",
+    payload
+  );
+  return res.data;
+}
+
+export async function simulatePaymentApi(
+  orderId: string,
+  action: "SUCCESS" | "FAIL",
+  reason?: string
+): Promise<SimulatePaymentResultDTO> {
+  const res = await api.post<ApiResponse<SimulatePaymentResultDTO>>(
+    "/api/v1/payments/simulate",
+    {
+      orderId,
+      action,
+      reason: reason || undefined,
+    }
+  );
   return res.data;
 }
 
@@ -23,7 +44,8 @@ export async function getMyOrdersApi(params?: {
     "/api/v1/orders/my-orders",
     {
       params: {
-        status: params?.status && params.status !== "ALL" ? params.status : undefined,
+        status:
+          params?.status && params.status !== "ALL" ? params.status : undefined,
         page: params?.page ?? 1,
         limit: params?.limit ?? 10,
       },
