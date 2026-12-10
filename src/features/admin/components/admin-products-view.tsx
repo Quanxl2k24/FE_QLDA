@@ -1,23 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2, Upload } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Pencil,
+  Plus,
+  Star,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, cn } from "@/lib/utils";
 import {
   adminCreateProductApi,
   adminDeleteProductApi,
   adminGetCategoriesApi,
   adminGetProductsApi,
   adminUpdateProductApi,
-  adminUploadImageApi,
+  adminUploadMultipleImagesApi,
 } from "../api";
 import { AdminProductSchema } from "../schemas";
 import type {
+  AdminProductImageDTO,
   AdminProductVariantDTO,
   AdminProductWithVariantsDTO,
   ProductStatus,
@@ -35,6 +45,16 @@ function toSlug(text: string): string {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 }
+
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/svg+xml",
+];
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+const PAGE_SIZE = 6;
 
 const EMPTY_VARIANT: AdminProductVariantDTO = {
   sku: "",
@@ -56,11 +76,12 @@ export function AdminProductsView() {
   const [categoryId, setCategoryId] = useState("");
   const [status, setStatus] = useState<ProductStatus>("ACTIVE");
   const [description, setDescription] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
-  const [publicId, setPublicId] = useState("");
+  const [manualImageUrl, setManualImageUrl] = useState("");
+  const [images, setImages] = useState<AdminProductImageDTO[]>([]);
   const [variants, setVariants] = useState<AdminProductVariantDTO[]>([
     { ...EMPTY_VARIANT },
   ]);
+  const [page, setPage] = useState(1);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,28 +103,101 @@ export function AdminProductsView() {
     setCategoryId("");
     setStatus("ACTIVE");
     setDescription("");
-    setImageUrl("");
-    setPublicId("");
+    setManualImageUrl("");
+    setImages([]);
     setVariants([{ ...EMPTY_VARIANT }]);
     setError(null);
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleMultiImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0) return;
+
+    const files = Array.from(fileList);
+    for (const file of files) {
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        setError(
+          `Tệp "${file.name}" không hợp lệ. Chỉ hỗ trợ JPG, PNG, WebP, GIF và dung lượng tối đa 5MB/ảnh.`
+        );
+        e.target.value = "";
+        return;
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        setError(
+          `Ảnh "${file.name}" vượt quá dung lượng tối đa 5MB (${(file.size / (1024 * 1024)).toFixed(2)}MB).`
+        );
+        e.target.value = "";
+        return;
+      }
+    }
+
     setIsUploading(true);
     setError(null);
     try {
-      const uploaded = await adminUploadImageApi(file);
-      if (uploaded.url) {
-        setImageUrl(uploaded.url);
-        setPublicId(uploaded.publicId);
-      }
+      const uploadedList = await adminUploadMultipleImagesApi(files);
+      setImages((prev) => {
+        const hasThumb = prev.some((img) => img.isThumbnail);
+        const added: AdminProductImageDTO[] = uploadedList.map((u, idx) => ({
+          imageUrl: u.url,
+          publicId: u.publicId,
+          isThumbnail: !hasThumb && idx === 0,
+          sortOrder: prev.length + idx,
+        }));
+        return [...prev, ...added];
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload ảnh thất bại");
     } finally {
       setIsUploading(false);
+      e.target.value = "";
     }
+  };
+
+  const handleAddManualUrl = () => {
+    const url = manualImageUrl.trim();
+    if (!url) return;
+    setImages((prev) => [
+      ...prev,
+      {
+        imageUrl: url,
+        isThumbnail: prev.length === 0,
+        sortOrder: prev.length,
+      },
+    ]);
+    setManualImageUrl("");
+  };
+
+  const setThumbnailAt = (index: number) => {
+    setImages((prev) =>
+      prev.map((img, i) => ({ ...img, isThumbnail: i === index }))
+    );
+  };
+
+  const moveImage = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= images.length) return;
+    setImages((prev) => {
+      const next = [...prev];
+      const temp = next[index];
+      next[index] = next[target];
+      next[target] = temp;
+      return next.map((img, i) => ({ ...img, sortOrder: i }));
+    });
+  };
+
+  const removeImageAt = (index: number) => {
+    setImages((prev) => {
+      const filtered = prev.filter((_, i) => i !== index);
+      if (
+        filtered.length > 0 &&
+        !filtered.some((img) => img.isThumbnail)
+      ) {
+        filtered[0] = { ...filtered[0], isThumbnail: true };
+      }
+      return filtered.map((img, i) => ({ ...img, sortOrder: i }));
+    });
   };
 
   const saveMutation = useMutation({
@@ -115,12 +209,18 @@ export function AdminProductsView() {
         brand,
         description,
         status,
-        imageUrl,
-        publicId,
+        images: images.map((img, idx) => ({
+          imageUrl: img.imageUrl,
+          publicId: img.publicId ?? null,
+          isThumbnail: Boolean(img.isThumbnail),
+          sortOrder: idx,
+        })),
         variants,
       });
       if (!parsed.success) {
-        throw new Error(parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ");
+        throw new Error(
+          parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ"
+        );
       }
       if (editingId) {
         return adminUpdateProductApi(editingId, parsed.data);
@@ -157,9 +257,15 @@ export function AdminProductsView() {
     setCategoryId(p.categoryId ?? "");
     setStatus((p.status as ProductStatus) || "ACTIVE");
     setDescription(p.description ?? "");
-    const thumb = p.images?.[0];
-    setImageUrl(thumb?.imageUrl ?? "");
-    setPublicId(thumb?.publicId ?? "");
+    setImages(
+      (p.images ?? []).map((img, idx) => ({
+        id: img.id,
+        imageUrl: img.imageUrl,
+        publicId: img.publicId ?? null,
+        isThumbnail: Boolean(img.isThumbnail),
+        sortOrder: img.sortOrder ?? idx,
+      }))
+    );
     setVariants(
       item.variants.length > 0
         ? item.variants.map((v) => ({
@@ -187,8 +293,14 @@ export function AdminProductsView() {
     );
   };
 
-  const products = productsQuery.data ?? [];
+  const products = useMemo(() => productsQuery.data ?? [], [productsQuery.data]);
   const categories = categoriesQuery.data ?? [];
+  const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedProducts = products.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
 
   return (
     <div className="space-y-8">
@@ -232,7 +344,7 @@ export function AdminProductsView() {
                 setName(e.target.value);
                 if (!editingId) setSlug(toSlug(e.target.value));
               }}
-              placeholder="Bánh Trung Thu Thập Cẩm Gà Quay"
+              placeholder="Bánh Nướng Thập Cẩm Lạp Xưởng"
               required
             />
           </div>
@@ -241,7 +353,7 @@ export function AdminProductsView() {
             <Input
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              placeholder="banh-trung-thu-thap-cam-ga-quay"
+              placeholder="banh-nuong-thap-cam-lap-xuong"
               required
             />
           </div>
@@ -255,7 +367,7 @@ export function AdminProductsView() {
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full h-11 rounded-[8px] border border-[#0e150e]/20 bg-white px-3 text-[14px]"
+              className="w-full h-12 rounded-[8px] border border-[#8c8c82] bg-white px-3 text-[14px]"
             >
               <option value="">-- Chọn danh mục --</option>
               {categories.map((c) => (
@@ -282,12 +394,12 @@ export function AdminProductsView() {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as ProductStatus)}
-              className="w-full h-11 rounded-[8px] border border-[#0e150e]/20 bg-white px-3 text-[14px]"
+              className="w-full h-12 rounded-[8px] border border-[#8c8c82] bg-white px-3 text-[14px]"
             >
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="INACTIVE">INACTIVE</option>
-              <option value="DRAFT">DRAFT</option>
-              <option value="ARCHIVED">ARCHIVED</option>
+              <option value="ACTIVE">ACTIVE (Đang bán)</option>
+              <option value="INACTIVE">INACTIVE (Ẩn)</option>
+              <option value="DRAFT">DRAFT (Nháp)</option>
+              <option value="ARCHIVED">ARCHIVED (Lưu trữ)</option>
             </select>
           </div>
         </div>
@@ -301,31 +413,116 @@ export function AdminProductsView() {
           />
         </div>
 
-        {/* Image Upload or URL */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
-          <div>
-            <label className="block text-[13px] font-bold mb-1.5">
-              URL hình ảnh đại diện
-            </label>
-            <Input
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://..."
-            />
-          </div>
-          <div>
+        {/* Multi-Image Gallery */}
+        <div className="space-y-3 border-t border-[#0e150e]/10 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[14px] font-bold text-[#00473c]">
+              Thư viện hình ảnh (JPG/PNG/WebP, tối đa 5MB/ảnh)
+            </span>
             <label className="inline-flex items-center gap-2 rounded-full border-2 border-[#00473c] px-4 py-2 text-[13px] font-bold text-[#00473c] cursor-pointer hover:bg-[#00473c] hover:text-[#f4f3e7] transition-colors">
               <Upload className="h-4 w-4" />
-              {isUploading ? "Đang upload..." : "Upload ảnh lên Cloudinary"}
+              {isUploading ? "Đang upload..." : "Upload nhiều ảnh"}
               <input
                 type="file"
+                multiple
                 accept="image/*"
-                onChange={handleImageUpload}
+                onChange={handleMultiImageUpload}
                 className="hidden"
                 disabled={isUploading}
               />
             </label>
           </div>
+
+          <div className="flex gap-2">
+            <Input
+              value={manualImageUrl}
+              onChange={(e) => setManualImageUrl(e.target.value)}
+              placeholder="Hoặc dán URL ảnh (https://...)"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleAddManualUrl}
+            >
+              Thêm URL
+            </Button>
+          </div>
+
+          {images.length > 0 && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {images.map((img, idx) => (
+                <div
+                  key={`${img.imageUrl}-${idx}`}
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-[14px] border p-3 bg-[#f4f3e7]/60",
+                    img.isThumbnail
+                      ? "border-[#00473c] ring-1 ring-[#00473c]"
+                      : "border-[#0e150e]/15"
+                  )}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[8px] bg-white">
+                      <Image
+                        src={img.imageUrl}
+                        alt={`Ảnh ${idx + 1}`}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold text-[#0e150e]">
+                        Vị trí #{idx + 1}
+                      </p>
+                      {img.isThumbnail ? (
+                        <Badge variant="lime" className="mt-1">
+                          Ảnh đại diện
+                        </Badge>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setThumbnailAt(idx)}
+                          className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#00473c] hover:underline cursor-pointer"
+                        >
+                          <Star className="h-3 w-3" />
+                          Đặt làm đại diện
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveImage(idx, -1)}
+                      className="p-1.5 rounded hover:bg-white disabled:opacity-30 cursor-pointer"
+                      aria-label="Lên"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === images.length - 1}
+                      onClick={() => moveImage(idx, 1)}
+                      className="p-1.5 rounded hover:bg-white disabled:opacity-30 cursor-pointer"
+                      aria-label="Xuống"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeImageAt(idx)}
+                      className="p-1.5 rounded text-red-700 hover:bg-red-100 cursor-pointer"
+                      aria-label="Xóa ảnh"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Variants */}
@@ -467,14 +664,16 @@ export function AdminProductsView() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#0e150e]/10">
-              {products.map((item) => {
+              {paginatedProducts.map((item) => {
                 const p = item.product;
                 const totalStock = item.variants.reduce(
                   (sum, v) => sum + (v.stock ?? 0),
                   0
                 );
                 const firstPrice = item.variants[0]?.price ?? 0;
-                const thumb = p.images?.[0]?.imageUrl;
+                const thumb =
+                  p.images?.find((i) => i.isThumbnail)?.imageUrl ??
+                  p.images?.[0]?.imageUrl;
 
                 return (
                   <tr key={p.id} className="hover:bg-[#f4f3e7]/50">
@@ -534,7 +733,7 @@ export function AdminProductsView() {
                   </tr>
                 );
               })}
-              {products.length === 0 && (
+              {paginatedProducts.length === 0 && (
                 <tr>
                   <td
                     colSpan={5}
@@ -548,6 +747,33 @@ export function AdminProductsView() {
           </table>
         </div>
       </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={safePage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Trang trước
+          </Button>
+          <span className="text-[14px] font-bold text-[#0e150e]">
+            Trang {safePage} / {totalPages}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={safePage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Trang sau
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

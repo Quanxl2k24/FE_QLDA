@@ -68,6 +68,40 @@ export async function adminUploadImageApi(
   };
 }
 
+export async function adminUploadMultipleImagesApi(
+  files: File[]
+): Promise<UploadedImageDTO[]> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append("files", file);
+  }
+  formData.append("folder", "mooncake/products");
+
+  const res = await apiClient.post<
+    ApiResponse<{
+      message?: string;
+      data?: Array<{
+        url?: string;
+        secure_url?: string;
+        publicId?: string;
+        public_id?: string;
+      }>;
+    }>
+  >("/api/v1/upload/images", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+  const list = res.data?.data?.data ?? [];
+  return list.map((item) => ({
+    url: item.secure_url ?? item.url ?? "",
+    publicId: item.publicId ?? item.public_id ?? "",
+  }));
+}
+
+export async function adminDeleteUploadedImageApi(publicId: string) {
+  return api.delete("/api/v1/upload", { data: { publicId } });
+}
+
 // --- PRODUCTS & INVENTORY ---
 export async function adminGetProductsApi(): Promise<
   AdminProductWithVariantsDTO[]
@@ -79,16 +113,15 @@ export async function adminGetProductsApi(): Promise<
 }
 
 export async function adminCreateProductApi(payload: AdminProductInput) {
-  const images = payload.imageUrl
-    ? [
-        {
-          imageUrl: payload.imageUrl,
-          publicId: payload.publicId || undefined,
-          isThumbnail: true,
-          sortOrder: 0,
-        },
-      ]
-    : undefined;
+  const images =
+    payload.images && payload.images.length > 0
+      ? payload.images.map((img, idx) => ({
+          imageUrl: img.imageUrl,
+          publicId: img.publicId || undefined,
+          isThumbnail: img.isThumbnail,
+          sortOrder: idx,
+        }))
+      : undefined;
 
   return api.post("/api/v1/products", {
     name: payload.name,
@@ -117,16 +150,15 @@ export async function adminUpdateProductApi(
   id: string,
   payload: Partial<AdminProductInput>
 ) {
-  const images = payload.imageUrl
-    ? [
-        {
-          imageUrl: payload.imageUrl,
-          publicId: payload.publicId || undefined,
-          isThumbnail: true,
-          sortOrder: 0,
-        },
-      ]
-    : undefined;
+  const images =
+    payload.images && payload.images.length > 0
+      ? payload.images.map((img, idx) => ({
+          imageUrl: img.imageUrl,
+          publicId: img.publicId || undefined,
+          isThumbnail: img.isThumbnail,
+          sortOrder: idx,
+        }))
+      : undefined;
 
   return api.patch(`/api/v1/products/${id}`, {
     ...(payload.name !== undefined ? { name: payload.name } : {}),

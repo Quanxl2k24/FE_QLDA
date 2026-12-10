@@ -14,6 +14,13 @@ export function AdminInventoryView() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [onlyLowStock, setOnlyLowStock] = useState(false);
+  const [lowStockThreshold, setLowStockThreshold] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = Number(localStorage.getItem("admin_low_stock_threshold"));
+      if (!Number.isNaN(saved) && saved >= 1) return saved;
+    }
+    return 10;
+  });
   const [draftStocks, setDraftStocks] = useState<Record<string, number>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +29,14 @@ export function AdminInventoryView() {
     queryKey: ["admin-products"],
     queryFn: adminGetProductsApi,
   });
+
+  const handleThresholdChange = (val: number) => {
+    const next = Number.isNaN(val) || val < 1 ? 1 : Math.floor(val);
+    setLowStockThreshold(next);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("admin_low_stock_threshold", String(next));
+    }
+  };
 
   const updateStockMutation = useMutation({
     mutationFn: async ({
@@ -33,6 +48,10 @@ export function AdminInventoryView() {
       variantId: string;
       nextStock: number;
     }) => {
+      if (!Number.isInteger(nextStock) || nextStock < 0) {
+        throw new Error("Số lượng tồn kho không được nhỏ hơn 0");
+      }
+
       const updatedVariants = item.variants.map((v) => ({
         id: v.id,
         sku: v.sku,
@@ -56,6 +75,7 @@ export function AdminInventoryView() {
       setTimeout(() => setFeedback(null), 2000);
     },
     onError: (err) => {
+      setFeedback(null);
       setError(
         err instanceof Error ? err.message : "Cập nhật tồn kho thất bại"
       );
@@ -77,7 +97,7 @@ export function AdminInventoryView() {
           variant.sku.toLowerCase().includes(search.toLowerCase()) ||
           variant.name.toLowerCase().includes(search.toLowerCase());
 
-        const matchesLow = !onlyLowStock || variant.stock <= 10;
+        const matchesLow = !onlyLowStock || variant.stock <= lowStockThreshold;
 
         if (matchesSearch && matchesLow) {
           list.push({ item, variant });
@@ -85,7 +105,7 @@ export function AdminInventoryView() {
       }
     }
     return list;
-  }, [productsQuery.data, search, onlyLowStock]);
+  }, [productsQuery.data, search, onlyLowStock, lowStockThreshold]);
 
   return (
     <div className="space-y-6">
@@ -98,27 +118,42 @@ export function AdminInventoryView() {
         </h1>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="relative w-full sm:w-80">
+      {/* Filters & Threshold */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-[16px] border border-[#0e150e]/10 bg-white/75 p-4">
+        <div className="relative w-full lg:w-72">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#0e150e]/50" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm theo tên bánh hoặc SKU..."
-            className="pl-10 bg-white/80"
+            className="pl-10 bg-white"
           />
         </div>
 
-        <label className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#0e150e] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={onlyLowStock}
-            onChange={(e) => setOnlyLowStock(e.target.checked)}
-            className="h-4 w-4 accent-[#00473c]"
-          />
-          Chỉ hiện sắp hết hàng (≤ 10)
-        </label>
+        <div className="flex flex-wrap items-center gap-5">
+          <div className="flex items-center gap-2">
+            <label className="text-[13px] font-bold text-[#00473c] whitespace-nowrap">
+              Ngưỡng cảnh báo:
+            </label>
+            <Input
+              type="number"
+              min={1}
+              value={lowStockThreshold}
+              onChange={(e) => handleThresholdChange(Number(e.target.value))}
+              className="w-20 h-9"
+            />
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#0e150e] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={onlyLowStock}
+              onChange={(e) => setOnlyLowStock(e.target.checked)}
+              className="h-4 w-4 accent-[#00473c]"
+            />
+            Chỉ hiện sắp hết hàng (≤ {lowStockThreshold})
+          </label>
+        </div>
       </div>
 
       {feedback && (
@@ -170,14 +205,14 @@ export function AdminInventoryView() {
                         variant={
                           variant.stock === 0
                             ? "sand"
-                            : variant.stock <= 10
+                            : variant.stock <= lowStockThreshold
                               ? "lime"
                               : "sage"
                         }
                       >
                         {variant.stock === 0
                           ? "Hết hàng"
-                          : variant.stock <= 10
+                          : variant.stock <= lowStockThreshold
                             ? `Sắp hết (${variant.stock})`
                             : `Còn ${variant.stock}`}
                       </Badge>
@@ -186,12 +221,11 @@ export function AdminInventoryView() {
                       <div className="flex items-center gap-2">
                         <Input
                           type="number"
-                          min={0}
                           value={currentStock}
                           onChange={(e) =>
                             setDraftStocks((prev) => ({
                               ...prev,
-                              [key]: Math.max(0, Number(e.target.value)),
+                              [key]: Number(e.target.value),
                             }))
                           }
                           className="w-24 h-9"
