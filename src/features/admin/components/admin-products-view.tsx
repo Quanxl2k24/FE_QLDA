@@ -467,6 +467,7 @@ export function AdminProductsView() {
                         src={img.imageUrl}
                         alt={`Ảnh ${idx + 1}`}
                         fill
+                        unoptimized={img.imageUrl.startsWith("http://localhost")}
                         className="object-cover"
                       />
                     </div>
@@ -685,6 +686,7 @@ export function AdminProductsView() {
                               src={thumb}
                               alt={p.name}
                               fill
+                              unoptimized={thumb.startsWith("http://localhost")}
                               className="object-cover"
                             />
                           </div>

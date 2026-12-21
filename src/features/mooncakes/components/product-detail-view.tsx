@@ -124,6 +124,7 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
               alt={product.name}
               fill
               priority
+              unoptimized={(activeImage || product.imageUrl).startsWith("http://localhost")}
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
@@ -143,7 +144,13 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
                       : "border-transparent opacity-60 hover:opacity-100"
                   )}
                 >
-                  <Image src={url} alt={product.name} fill className="object-cover" />
+                  <Image
+                    src={url}
+                    alt={product.name}
+                    fill
+                    unoptimized={url.startsWith("http://localhost")}
+                    className="object-cover"
+                  />
                 </button>
               ))}
             </div>
