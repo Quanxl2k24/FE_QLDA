@@ -5,14 +5,19 @@ interface OrderDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function OrderDetailPage({
+async function OrderDetailContent({
   params,
-}: OrderDetailPageProps) {
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
+  return <OrderDetailView idOrCode={id} />;
+}
 
+export default function OrderDetailPage({ params }: OrderDetailPageProps) {
   return (
     <Suspense fallback={null}>
-      <OrderDetailView idOrCode={id} />
+      <OrderDetailContent params={params} />
     </Suspense>
   );
 }
