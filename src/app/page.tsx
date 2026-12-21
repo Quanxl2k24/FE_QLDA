@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import {
   HeroBanner,
   MooncakesCatalog,
@@ -8,12 +9,22 @@ import {
 } from "@/features/mooncakes";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function HomePage() {
+async function CatalogSection() {
+  await connection();
   const [mooncakes, categories] = await Promise.all([
     getMooncakes(),
     getCategories(),
   ]);
 
+  return (
+    <MooncakesCatalog
+      initialData={mooncakes}
+      initialCategories={categories}
+    />
+  );
+}
+
+export default function HomePage() {
   return (
     <div className="flex flex-col w-full">
       <HeroBanner />
@@ -30,10 +41,7 @@ export default async function HomePage() {
           </div>
         }
       >
-        <MooncakesCatalog
-          initialData={mooncakes}
-          initialCategories={categories}
-        />
+        <CatalogSection />
       </Suspense>
 
       <SplitFeatureSection bgVariant="sage" />

@@ -73,6 +73,10 @@
   --color-slate-gray: #555555;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--color-cream-canvas);
   color: var(--color-forest-shadow);
