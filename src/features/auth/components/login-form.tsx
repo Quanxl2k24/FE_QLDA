@@ -13,7 +13,7 @@ import { LoginSchema } from "../schemas";
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirect") || "/";
+  const explicitRedirect = searchParams.get("redirect");
 
   const fetchMe = useAuthStore((state) => state.fetchMe);
   const syncServerCart = useCartStore((state) => state.syncServerCart);
@@ -36,9 +36,11 @@ export function LoginForm() {
     setIsSubmitting(true);
     try {
       await loginApi(parsed.data);
-      await fetchMe();
+      const me = await fetchMe();
       await syncServerCart();
-      router.push(redirectTo);
+      const targetUrl =
+        explicitRedirect || (me?.roles?.includes("ADMIN") ? "/admin" : "/");
+      router.push(targetUrl);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đăng nhập thất bại");

@@ -58,12 +58,14 @@ export function Navbar() {
 
         {/* Right Nav Items & Actions */}
         <div className="hidden items-center gap-6 md:flex">
-          <Link
-            href="/admin"
-            className="text-[13px] font-bold uppercase tracking-[0.05em] text-[#00473c] transition-colors hover:opacity-80"
-          >
-            ADMIN
-          </Link>
+          {user?.roles?.includes("ADMIN") && (
+            <Link
+              href="/admin"
+              className="rounded-full bg-[#e6ff55] px-3.5 py-1.5 text-[12px] font-extrabold uppercase tracking-[0.05em] text-[#0e150e] transition-opacity hover:opacity-85"
+            >
+              QUẢN TRỊ
+            </Link>
+          )}
 
           {user && (
             <Link
@@ -146,13 +148,15 @@ export function Navbar() {
             >
               GIỎ HÀNG ({totalItems})
             </Link>
-            <Link
-              href="/admin"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#00473c]"
-            >
-              QUẢN TRỊ (ADMIN)
-            </Link>
+            {user?.roles?.includes("ADMIN") && (
+              <Link
+                href="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-[16px] font-bold uppercase tracking-[0.05em] text-[#00473c]"
+              >
+                QUẢN TRỊ (ADMIN)
+              </Link>
+            )}
             {user && (
               <Link
                 href="/orders"
