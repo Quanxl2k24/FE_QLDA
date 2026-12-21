@@ -124,7 +124,8 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
               alt={product.name}
               fill
               priority
-              unoptimized={(activeImage || product.imageUrl).startsWith("http://localhost")}
+              unoptimized
+              referrerPolicy="no-referrer"
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
@@ -148,7 +149,8 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
                     src={url}
                     alt={product.name}
                     fill
-                    unoptimized={url.startsWith("http://localhost")}
+                    unoptimized
+                    referrerPolicy="no-referrer"
                     className="object-cover"
                   />
                 </button>

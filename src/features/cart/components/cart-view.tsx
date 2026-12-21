@@ -155,6 +155,8 @@ export function CartView() {
                       src={item.imageUrl || FALLBACK_IMAGE}
                       alt={item.productName}
                       fill
+                      unoptimized
+                      referrerPolicy="no-referrer"
                       className="object-cover"
                     />
                   </div>

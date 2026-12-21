@@ -63,7 +63,8 @@ export function ProductCard({ item }: ProductCardProps) {
           src={item.imageUrl}
           alt={item.name}
           fill
-          unoptimized={item.imageUrl.startsWith("http://localhost")}
+          unoptimized
+          referrerPolicy="no-referrer"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
