@@ -28,7 +28,10 @@ export function MooncakesCatalog({
   } = useMooncakes(initialData, initialCategories);
 
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-20 lg:px-12" id="menu">
+    <section
+      className="mx-auto max-w-[1200px] scroll-mt-20 px-6 py-20 lg:px-12"
+      id="menu"
+    >
       <div className="mb-10 flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <span className="text-[14px] font-bold uppercase tracking-[0.05em] text-[#00473c]">

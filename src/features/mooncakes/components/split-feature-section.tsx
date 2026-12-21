@@ -1,6 +1,7 @@
+"use client";
+
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
 
 interface SplitFeatureSectionProps {
   bgVariant?: "sage" | "sand";
@@ -11,8 +12,18 @@ export function SplitFeatureSection({
 }: SplitFeatureSectionProps) {
   const bgClass = bgVariant === "sage" ? "bg-[#d8e5d6]" : "bg-[#e8dcc6]";
 
+  const handleExploreMenu = () => {
+    const el = document.getElementById("menu");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
-    <section className={`w-full py-20 lg:py-28 ${bgClass}`} id="heritage">
+    <section
+      className={`w-full scroll-mt-20 py-20 lg:py-28 ${bgClass}`}
+      id="heritage"
+    >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-12">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col">
@@ -54,8 +65,13 @@ export function SplitFeatureSection({
             </div>
 
             <div className="mt-8">
-              <Button variant="forest" size="md" asChild>
-                <Link href="#menu">KHÁM PHÁ THỰC ĐƠN →</Link>
+              <Button
+                type="button"
+                variant="forest"
+                size="md"
+                onClick={handleExploreMenu}
+              >
+                KHÁM PHÁ THỰC ĐƠN →
               </Button>
             </div>
           </div>

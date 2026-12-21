@@ -1,6 +1,14 @@
+"use client";
+
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+
+function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
 
 export function HeroBanner() {
   return (
@@ -29,12 +37,22 @@ export function HeroBanner() {
         </p>
 
         <div className="mt-7 flex flex-wrap items-center gap-4">
-          <Button variant="primary" size="lg" asChild>
-            <Link href="#menu">ĐẶT BÁNH NGAY</Link>
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            onClick={() => scrollToSection("menu")}
+          >
+            ĐẶT BÁNH NGAY
           </Button>
 
-          <Button variant="outline" size="lg" asChild>
-            <Link href="#heritage">CÂU CHUYỆN</Link>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => scrollToSection("heritage")}
+          >
+            CÂU CHUYỆN
           </Button>
         </div>
       </div>
