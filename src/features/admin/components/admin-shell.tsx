@@ -50,6 +50,27 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  if (isInitialized && user && !user.roles?.includes("ADMIN")) {
+    return (
+      <div className="mx-auto max-w-lg px-6 py-24">
+        <div className="rounded-[24px] border border-red-200 bg-white/85 p-10 text-center shadow-sm">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-red-700">
+            403 • KHÔNG CÓ QUYỀN TRUY CẬP
+          </p>
+          <h1 className="mt-2 text-[28px] font-extrabold text-[#0e150e]">
+            Bạn không phải Quản trị viên
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-[#0e150e]/70">
+            Tài khoản khách hàng không được phép truy cập khu vực quản trị hệ thống.
+          </p>
+          <Button asChild variant="primary" size="lg" className="mt-7">
+            <Link href="/">Quay về trang chủ</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-8 lg:px-10">
       <div className="flex flex-col gap-8 lg:flex-row">

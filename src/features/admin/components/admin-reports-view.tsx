@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/lib/utils";
 import {
   adminGetCategoriesApi,
-  adminGetOrdersApi,
+  adminGetOrderStatisticsApi,
   adminGetProductsApi,
 } from "../api";
 
@@ -46,13 +46,12 @@ export function AdminReportsView() {
   const toIso = toDate ? `${toDate}T23:59:59.999+07:00` : undefined;
 
   const ordersQuery = useQuery({
-    queryKey: ["admin-reports-orders", fromIso, toIso],
+    queryKey: ["admin-reports-statistics", fromIso, toIso, categoryId],
     queryFn: () =>
-      adminGetOrdersApi({
+      adminGetOrderStatisticsApi({
         fromDate: fromIso,
         toDate: toIso,
-        limit: 50,
-        page: 1,
+        categoryId,
       }),
     enabled: !isInvalidDateRange,
   });
@@ -78,66 +77,16 @@ export function AdminReportsView() {
   };
 
   const stats = useMemo(() => {
-    const rawOrders = ordersQuery.data?.orders ?? [];
+    const orderStats = ordersQuery.data;
     const rawProducts = productsQuery.data ?? [];
     const categories = categoriesQuery.data ?? [];
-
-    // Map productName -> categoryId for category filtering on order items
-    const productCategoryByName = new Map<string, string>();
-    for (const p of rawProducts) {
-      if (p.product.categoryId) {
-        productCategoryByName.set(p.product.name, p.product.categoryId);
-      }
-    }
 
     const filteredProducts =
       categoryId === "ALL"
         ? rawProducts
         : rawProducts.filter((p) => p.product.categoryId === categoryId);
 
-    const orders =
-      categoryId === "ALL"
-        ? rawOrders
-        : rawOrders.filter((o) =>
-            o.items?.some(
-              (item) => productCategoryByName.get(item.productName) === categoryId
-            )
-          );
-
-    const validOrders = orders.filter(
-      (o) => o.status !== "CANCELLED" && o.status !== "REFUNDED"
-    );
-    const deliveredOrders = orders.filter((o) => o.status === "DELIVERED");
-
-    const totalRevenue = validOrders.reduce(
-      (sum, o) => sum + Number(o.totalAmount),
-      0
-    );
-    const deliveredRevenue = deliveredOrders.reduce(
-      (sum, o) => sum + Number(o.totalAmount),
-      0
-    );
-
-    const statusCounts: Record<string, number> = {};
-    for (const o of orders) {
-      statusCounts[o.status] = (statusCounts[o.status] ?? 0) + 1;
-    }
-
-    // Group revenue by Vietnam calendar date (UTC+7)
-    const dailyMap = new Map<string, { revenue: number; count: number }>();
-    for (const o of validOrders) {
-      const dateKey = toVietnamDateKey(o.createdAt);
-      const prev = dailyMap.get(dateKey) ?? { revenue: 0, count: 0 };
-      dailyMap.set(dateKey, {
-        revenue: prev.revenue + Number(o.totalAmount),
-        count: prev.count + 1,
-      });
-    }
-
-    const dailyChart = Array.from(dailyMap.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, val]) => ({ date, ...val }));
-
+    const dailyChart = orderStats?.dailyChart ?? [];
     const maxDailyRevenue = Math.max(
       1,
       ...dailyChart.map((d) => d.revenue)
@@ -168,10 +117,10 @@ export function AdminReportsView() {
     }
 
     return {
-      totalOrders: orders.length,
-      totalRevenue,
-      deliveredRevenue,
-      statusCounts,
+      totalOrders: orderStats?.totalOrders ?? 0,
+      totalRevenue: orderStats?.totalRevenue ?? 0,
+      deliveredRevenue: orderStats?.deliveredRevenue ?? 0,
+      statusCounts: orderStats?.statusCounts ?? {},
       dailyChart,
       maxDailyRevenue,
       totalCategories: categories.length,

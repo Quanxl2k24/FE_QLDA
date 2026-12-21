@@ -242,6 +242,47 @@ export async function adminGetOrdersApi(params?: {
   );
 }
 
+export async function adminGetOrderStatisticsApi(params?: {
+  fromDate?: string;
+  toDate?: string;
+  categoryId?: string;
+}): Promise<{
+  totalOrders: number;
+  totalRevenue: number;
+  deliveredRevenue: number;
+  statusCounts: Record<string, number>;
+  dailyChart: Array<{ date: string; revenue: number; count: number }>;
+}> {
+  const res = await api.get<
+    ApiResponse<{
+      totalOrders: number;
+      totalRevenue: number;
+      deliveredRevenue: number;
+      statusCounts: Record<string, number>;
+      dailyChart: Array<{ date: string; revenue: number; count: number }>;
+    }>
+  >("/api/v1/orders/admin/statistics", {
+    params: {
+      fromDate: params?.fromDate || undefined,
+      toDate: params?.toDate || undefined,
+      categoryId:
+        params?.categoryId && params.categoryId !== "ALL"
+          ? params.categoryId
+          : undefined,
+    },
+  });
+
+  return (
+    res.data ?? {
+      totalOrders: 0,
+      totalRevenue: 0,
+      deliveredRevenue: 0,
+      statusCounts: {},
+      dailyChart: [],
+    }
+  );
+}
+
 export async function adminUpdateOrderStatusApi(
   orderId: string,
   status: OrderStatus,

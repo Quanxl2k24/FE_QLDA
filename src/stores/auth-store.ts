@@ -9,6 +9,7 @@ export interface AuthUser {
   phone?: string | null;
   status: string;
   emailVerified: boolean;
+  roles?: string[];
   createdAt?: string;
 }
 
